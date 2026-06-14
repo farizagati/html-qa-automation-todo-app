@@ -33,10 +33,12 @@
             background-color: var(--bg-page);
             color: var(--text-main);
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             padding: 1rem;
+            gap: 1.5rem;
         }
 
         /* --- Layout & Card --- */
@@ -248,6 +250,54 @@
             color: var(--danger-hover);
             border-color: #FECACA;
         }
+
+        /* --- Footer Styles --- */
+        .footer {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+            text-align: center;
+            flex-wrap: wrap;
+        }
+
+        .credits-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.15s ease-in-out, transform 0.15s ease-in-out;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .credits-link:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        .footer-separator {
+            color: var(--border-color);
+            user-select: none;
+        }
+
+        .license-info {
+            color: var(--text-muted);
+        }
+
+        .license-info a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .license-info a:hover {
+            color: var(--text-main);
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
@@ -295,6 +345,16 @@
             </ul>
         </section>
     </main>
+
+    <footer class="footer">
+        <a href="https://sociabuzz.com/farizagati" target="_blank" rel="noopener noreferrer" class="credits-link">
+            About & Support Me
+        </a>
+        <span class="footer-separator">|</span>
+        <span class="license-info">
+            Licensed under <a href="LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+        </span>
+    </footer>
 
     <script>
         // --- Element Selection ---
