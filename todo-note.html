@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Automation Todo Note Application</title>
+    <style>
+        /* --- Core Variables & Reset --- */
+        :root {
+            --primary: #22C55E;
+            --primary-hover: #16A34A;
+            --bg-page: #F3F4F6;
+            --bg-card: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border-color: #D1D5DB;
+            --error-bg: #FEE2E2;
+            --error-text: #DC2626;
+            --danger: #EF4444;
+            --danger-hover: #DC2626;
+            --info: #3B82F6;
+            --info-hover: #2563EB;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* --- Layout & Card --- */
+        .card {
+            background-color: var(--bg-card);
+            width: 100%;
+            max-width: 520px;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- Form Elements --- */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease-in-out;
+            outline: none;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:focus-visible {
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4);
+        }
+
+        /* --- Alerts & Badges --- */
+        .alert {
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            border: 1px solid #F87171;
+        }
+
+        .badge {
+            background-color: var(--bg-page);
+            color: var(--text-muted);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- Todo Specifics --- */
+        .todo-input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .todo-input-group input {
+            flex-grow: 1;
+        }
+
+        .todo-input-group button {
+            width: auto;
+            white-space: nowrap;
+        }
+
+        #lbl-empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            padding: 2rem 0;
+            border: 2px dashed var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        #list-todo-container {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background-color: var(--bg-page);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            gap: 0.5rem;
+        }
+
+        .todo-checkbox {
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+            accent-color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .todo-item-text {
+            flex-grow: 1;
+            font-size: 1rem;
+            color: var(--text-main);
+            transition: color 0.2s, text-decoration 0.2s;
+            word-break: break-word;
+        }
+
+        .todo-item-text.completed {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .todo-edit-input {
+            flex-grow: 1;
+            padding: 0.25rem 0.5rem !important;
+            border: 1px solid var(--info) !important;
+        }
+
+        /* Inline Item Buttons */
+        .btn-edit-todo, .btn-delete-todo {
+            background-color: transparent;
+            width: auto;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+            border: 1px solid transparent;
+        }
+
+        .btn-edit-todo {
+            color: var(--info);
+        }
+        
+        .btn-edit-todo:hover {
+            background-color: #EFF6FF;
+            color: var(--info-hover);
+            border-color: #BFDBFE;
+        }
+
+        /* State when Edit changes to Save */
+        .btn-edit-todo.is-saving {
+            background-color: var(--info);
+            color: white;
+            border-color: var(--info);
+        }
+
+        .btn-delete-todo {
+            color: var(--text-muted);
+        }
+
+        .btn-delete-todo:hover {
+            background-color: var(--error-bg);
+            color: var(--danger-hover);
+            border-color: #FECACA;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="card">
+        <!-- ==================== LOGIN VIEW ==================== -->
+        <section id="view-login">
+            <h2 style="text-align: center; margin-bottom: 1.5rem;">Todo Note - Login</h2>
+            
+            <div id="alert-error" class="alert hidden" data-testid="alert-error">
+                Invalid credentials, please try again
+            </div>
+
+            <div class="form-group">
+                <label for="txt-username">Username</label>
+                <input type="text" id="txt-username" data-testid="txt-username" placeholder="Enter username (admin)" autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="txt-password">Password</label>
+                <input type="password" id="txt-password" data-testid="txt-password" placeholder="Enter password (password123)" autocomplete="current-password">
+            </div>
+
+            <button type="button" id="btn-login" data-testid="btn-login">Login</button>
+        </section>
+
+        <!-- ==================== TODO VIEW ==================== -->
+        <section id="view-todo" class="hidden">
+            <div class="header-container">
+                <h2>Task Dashboard</h2>
+                <span id="task-counter" class="badge" data-testid="task-counter">Total Tasks: 0</span>
+            </div>
+            
+            <div class="todo-input-group">
+                <input type="text" id="txt-todo-input" data-testid="txt-todo-input" placeholder="Add a new task..." aria-label="New task input">
+                <button type="button" id="btn-add-todo" data-testid="btn-add-todo">Add Task</button>
+            </div>
+
+            <div id="lbl-empty-state" data-testid="lbl-empty-state">
+                No tasks available
+            </div>
+
+            <ul id="list-todo-container" data-testid="list-todo-container">
+                <!-- Dynamically generated items will appear here -->
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        // --- Element Selection ---
+        // Login View
+        const viewLogin = document.getElementById('view-login');
+        const viewTodo = document.getElementById('view-todo');
+        const txtUsername = document.getElementById('txt-username');
+        const txtPassword = document.getElementById('txt-password');
+        const btnLogin = document.getElementById('btn-login');
+        const alertError = document.getElementById('alert-error');
+
+        // Todo View
+        const txtTodoInput = document.getElementById('txt-todo-input');
+        const btnAddTodo = document.getElementById('btn-add-todo');
+        const lblEmptyState = document.getElementById('lbl-empty-state');
+        const listTodoContainer = document.getElementById('list-todo-container');
+        const taskCounter = document.getElementById('task-counter');
+
+        // --- Logic: Authentication ---
+        function handleLogin() {
+            const username = txtUsername.value.trim();
+            const password = txtPassword.value.trim();
+
+            if (username === 'admin' && password === 'password123') {
+                alertError.classList.add('hidden');
+                txtUsername.value = '';
+                txtPassword.value = '';
+                
+                viewLogin.classList.add('hidden');
+                viewTodo.classList.remove('hidden');
+                
+                txtTodoInput.focus();
+            } else {
+                alertError.classList.remove('hidden');
+                txtPassword.value = '';
+                txtPassword.focus();
+            }
+        }
+
+        btnLogin.addEventListener('click', handleLogin);
+        
+        txtPassword.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        txtUsername.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') txtPassword.focus();
+        });
+
+        // --- Logic: Todo Application (CRUD) ---
+        function updateTaskState() {
+            const currentCount = listTodoContainer.children.length;
+            taskCounter.textContent = `Total Tasks: ${currentCount}`;
+
+            if (currentCount === 0) {
+                lblEmptyState.classList.remove('hidden');
+            } else {
+                lblEmptyState.classList.add('hidden');
+            }
+        }
+
+        // CREATE
+        function addTodo() {
+            const taskText = txtTodoInput.value.trim();
+            if (!taskText) return;
+
+            const li = document.createElement('li');
+            li.className = 'todo-item';
+            
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'todo-checkbox';
+            checkbox.setAttribute('data-testid', 'todo-checkbox');
+
+            const span = document.createElement('span');
+            span.className = 'todo-item-text';
+            span.setAttribute('data-testid', 'todo-item-text');
+            span.textContent = taskText;
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'btn-edit-todo';
+            editBtn.setAttribute('data-testid', 'btn-edit-todo');
+            editBtn.textContent = 'Edit';
+            editBtn.type = 'button';
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn-delete-todo';
+            deleteBtn.setAttribute('data-testid', 'btn-delete-todo');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.type = 'button';
+
+            li.appendChild(checkbox);
+            li.appendChild(span);
+            li.appendChild(editBtn);
+            li.appendChild(deleteBtn);
+            
+            listTodoContainer.appendChild(li);
+            txtTodoInput.value = '';
+            txtTodoInput.focus();
+            
+            updateTaskState();
+        }
+
+        btnAddTodo.addEventListener('click', addTodo);
+
+        txtTodoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        // UPDATE & DELETE (Event Delegation)
+        listTodoContainer.addEventListener('click', (e) => {
+            const target = e.target;
+            const listItem = target.closest('.todo-item');
+            if (!listItem) return;
+
+            // Handle Checkbox (Status Update)
+            if (target.classList.contains('todo-checkbox')) {
+                const textElement = listItem.querySelector('.todo-item-text');
+                if (textElement) {
+                    if (target.checked) {
+                        textElement.classList.add('completed');
+                    } else {
+                        textElement.classList.remove('completed');
+                    }
+                }
+            }
+
+            // Handle Delete
+            if (target.classList.contains('btn-delete-todo')) {
+                listTodoContainer.removeChild(listItem);
+                updateTaskState();
+            }
+
+            // Handle Edit (Inline Text Update)
+            if (target.classList.contains('btn-edit-todo')) {
+                const isEditing = listItem.classList.contains('is-editing');
+                
+                if (!isEditing) {
+                    // Enter Edit Mode
+                    const span = listItem.querySelector('.todo-item-text');
+                    const currentText = span.textContent;
+                    
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'todo-edit-input';
+                    input.setAttribute('data-testid', 'todo-edit-input');
+                    input.value = currentText;
+
+                    listItem.insertBefore(input, span);
+                    listItem.removeChild(span);
+                    
+                    target.textContent = 'Save';
+                    target.classList.add('is-saving');
+                    listItem.classList.add('is-editing');
+                    
+                    // Disable checkbox during edit
+                    listItem.querySelector('.todo-checkbox').disabled = true;
+                    
+                    input.focus();
+                    
+                    // Allow pressing Enter to save inline edit
+                    input.addEventListener('keypress', function(event) {
+                        if (event.key === 'Enter') {
+                            target.click(); // Trigger save
+                        }
+                    });
+
+                } else {
+                    // Save Changes Mode
+                    const input = listItem.querySelector('.todo-edit-input');
+                    let newText = input.value.trim();
+                    if (!newText) newText = "Empty Task"; // Fallback to prevent invisible tasks
+                    
+                    const span = document.createElement('span');
+                    span.className = 'todo-item-text';
+                    span.setAttribute('data-testid', 'todo-item-text');
+                    span.textContent = newText;
+                    
+                    const checkbox = listItem.querySelector('.todo-checkbox');
+                    if (checkbox.checked) {
+                        span.classList.add('completed');
+                    }
+
+                    listItem.insertBefore(span, input);
+                    listItem.removeChild(input);
+                    
+                    target.textContent = 'Edit';
+                    target.classList.remove('is-saving');
+                    listItem.classList.remove('is-editing');
+                    
+                    // Re-enable checkbox
+                    checkbox.disabled = false;
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
