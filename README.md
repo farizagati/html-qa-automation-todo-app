@@ -2,6 +2,8 @@
 
 This repository contains a pristine, zero-dependency, single-file web application (index.html) explicitly designed to serve as the ultimate testing ground for enterprise automation tools (such as Katalon Studio, Playwright, Cypress, Selenium, etc.).
 
+If you prefer to access it via Github Pages, open in this URL: https://farizagati.github.io/html-qa-automation-todo-app/
+
 ## **🧠 The Zero-Latency Testing Philosophy**
 
 Testing against live, public staging environments introduces network latency and flakiness, which can bottleneck your automated execution pipelines.
